@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Охотник за сокровищами - Лунный свет</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .score-board {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .score {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .click-area {
+            position: relative;
+            margin: 30px 0;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease;
+        }
+
+        .click-area:active {
+            transform: scale(0.95);
+        }
+
+        .main-item {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .floating-points {
+            position: absolute;
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 1.5em;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .promo-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .promo-code {
+            background: #FFD700;
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 10px 0;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .achievement {
+            background: rgba(255, 215, 0, 0.2);
+            border: 2px solid #FFD700;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            animation: glow 0.5s ease;
+        }
+
+        @keyframes glow {
+            0% { background: rgba(255, 215, 0, 0.5); }
+            100% { background: rgba(255, 215, 0, 0.2); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            .main-item {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5em;
+            }
+            
+            .score {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, #1D54A7, #2E6BC7); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; box-shadow: 0 4px 15px rgba(29, 84, 167, 0.3);">
+                📎
+            </div>
+            <h1>Охотник за сокровищами</h1>
+        </div>
+        <p>Магазин канцтоваров "Лунный свет"</p>
+    </div>
+
+    <div class="game-container">
+        <div class="score-board">
+            <div class="score" id="score">0</div>
+            <p>Сокровищ найдено</p>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">До сокровища: 50</p>
+        </div>
+
+        <div class="click-area" id="clickArea">
+            <div class="main-item" id="mainItem">✏️</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="clickCount">0</div>
+                <div>Кликов</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="promoCount">0</div>
+                <div>Сокровищ</div>
+            </div>
+        </div>
+
+        <div class="promo-section" id="promoSection" style="display: none;">
+            <h3>🎉 Сокровище найдено!</h3>
+            <p>Вы нашли волшебный промокод:</p>
+            <div class="promo-code" id="promoCode">MOON15</div>
+            <p style="font-size: 0.9em; opacity: 0.8; margin-top: 10px;">
+                Скидка 15% на товары для школы в магазине "Лунный свет" (кроме рюкзаков)
+            </p>
+            <button class="btn" onclick="copyPromoCode()">📋 Скопировать</button>
+            <button class="btn" onclick="continueGame()">🎮 Продолжить игру</button>
+        </div>
+
+        <div id="achievements"></div>
+    </div>
+
+    <script>
+        let score = 0;
+        let clickCount = 0;
+        let promoCount = 0;
+        let currentTarget = 50;
+        let gameLevel = 1;
+        
+        const items = ['💎', '🏆', '👑', '💰', '🗝️', '⭐', '🔮', '💍', '🎁', '✨'];
+        const promoCodes = [
+            { code: 'КЛАД15', discount: '15%' },
+            { code: 'ЗОЛОТО', discount: '20%' },
+            { code: 'СОКРОВИЩЕ', discount: '25%' },
+            { code: 'АЛМАЗ', discount: '30%' },
+            { code: 'КОРОНА', discount: '35%' }
+        ];
+
+        const scoreEl = document.getElementById('score');
+        const clickCountEl = document.getElementById('clickCount');
+        const promoCountEl = document.getElementById('promoCount');
+        const progressFillEl = document.getElementById('progressFill');
+        const progressTextEl = document.getElementById('progressText');
+        const mainItemEl = document.getElementById('mainItem');
+        const clickAreaEl = document.getElementById('clickArea');
+        const promoSectionEl = document.getElementById('promoSection');
+        const promoCodeEl = document.getElementById('promoCode');
+        const achievementsEl = document.getElementById('achievements');
+
+        clickAreaEl.addEventListener('click', (e) => {
+            score++;
+            clickCount++;
+            updateDisplay();
+            createFloatingPoints(e);
+            
+            // Случайная смена предмета
+            if (Math.random() < 0.3) {
+                changeItem();
+            }
+            
+            // Проверка достижений
+            checkAchievements();
+            
+            // Проверка прогресса к промокоду
+            if (score >= currentTarget) {
+                showPromoCode();
+            }
+        });
+
+        function updateDisplay() {
+            scoreEl.textContent = score;
+            clickCountEl.textContent = clickCount;
+            promoCountEl.textContent = promoCount;
+            
+            const progress = (score % currentTarget) / currentTarget * 100;
+            const remaining = currentTarget - (score % currentTarget);
+            
+            progressFillEl.style.width = progress + '%';
+            progressTextEl.textContent = `До сокровища: ${remaining}`;
+        }
+
+        function createFloatingPoints(e) {
+            const points = document.createElement('div');
+            points.className = 'floating-points';
+            points.textContent = '+1';
+            
+            const rect = clickAreaEl.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            points.style.left = x + 'px';
+            points.style.top = y + 'px';
+            
+            clickAreaEl.appendChild(points);
+            
+            setTimeout(() => {
+                points.remove();
+            }, 1000);
+        }
+
+        function changeItem() {
+            const newItem = items[Math.floor(Math.random() * items.length)];
+            mainItemEl.textContent = newItem;
+            mainItemEl.style.animation = 'none';
+            setTimeout(() => {
+                mainItemEl.style.animation = 'pulse 2s infinite';
+            }, 10);
+        }
+
+        function showPromoCode() {
+            const promoIndex = Math.min(promoCount, promoCodes.length - 1);
+            const selectedPromo = promoCodes[promoIndex];
+            
+            promoCodeEl.textContent = selectedPromo.code;
+            
+            // Обновляем текст описания скидки
+            const promoDescription = promoSectionEl.querySelector('p[style*="font-size: 0.9em"]');
+            if (promoDescription) {
+                promoDescription.textContent = `Скидка ${selectedPromo.discount} на товары для школы в магазине "Лунный свет" (кроме рюкзаков)`;
+            }
+            
+            promoSectionEl.style.display = 'block';
+            promoCount++;
+            
+            // Проверяем, достигли ли максимального промокода
+            if (selectedPromo.code === 'КОРОНА') {
+                // Игра завершена - показываем финальный экран
+                showGameComplete();
+                return;
+            }
+            
+            // Увеличиваем сложность
+            currentTarget = 50 + (promoCount * 25);
+            gameLevel++;
+            
+            // Показываем достижение
+            showAchievement(`Найдено сокровище ${selectedPromo.code}! Скидка ${selectedPromo.discount}`);
+            
+            updateDisplay();
+        }
+
+        function copyPromoCode() {
+            const promoText = promoCodeEl.textContent;
+            navigator.clipboard.writeText(promoText).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✅ Скопировано!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        function showGameComplete() {
+            // Отключаем клики
+            clickAreaEl.style.pointerEvents = 'none';
+            clickAreaEl.style.opacity = '0.6';
+            
+            // Обновляем интерфейс промокода для финального экрана
+            promoSectionEl.innerHTML = `
+                <h3>🏆 Поздравляем, мастер!</h3>
+                <p>Вы нашли все сокровища!</p>
+                <div class="promo-code" style="background: #FFD700; color: #333; padding: 10px 20px; border-radius: 25px; font-weight: bold; font-size: 1.2em; margin: 10px 0; display: inline-block; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);">КОРОНА</div>
+                <p style="font-size: 0.9em; opacity: 0.8; margin-top: 10px;">
+                    Максимальная скидка 35% на товары для школы в магазине "Лунный свет" (кроме рюкзаков)
+                </p>
+                <p style="margin: 20px 0; font-size: 1.1em;">
+                    🎊 Вы собрали <strong>${score}</strong> сокровищ!<br>
+                    👑 Получили все промокоды!<br>
+                    🏪 Добро пожаловать в магазин!
+                </p>
+                <button class="btn" onclick="copyPromoCode()" style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 1em; font-weight: bold; margin: 10px 5px; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">📋 Скопировать КОРОНА</button>
+                <button class="btn" onclick="restartGame()" style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-size: 1em; font-weight: bold; margin: 10px 5px; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);">🔄 Играть заново</button>
+            `;
+            
+            // Показываем финальное достижение
+            showAchievement('🎉 ИГРА ПРОЙДЕНА! Вы настоящий мастер-охотник за сокровищами! 👑');
+        }
+
+        function restartGame() {
+            // Сброс всех переменных
+            score = 0;
+            clickCount = 0;
+            promoCount = 0;
+            currentTarget = 50;
+            gameLevel = 1;
+            
+            // Включаем клики обратно
+            clickAreaEl.style.pointerEvents = 'auto';
+            clickAreaEl.style.opacity = '1';
+            
+            // Скрываем промо-секцию
+            promoSectionEl.style.display = 'none';
+            
+            // Очищаем достижения
+            achievementsEl.innerHTML = '';
+            
+            // Обновляем дисплей
+            updateDisplay();
+            changeItem();
+            
+            // Приветственное сообщение
+            setTimeout(() => {
+                showAchievement('Новая охота началась! Удачи в поисках сокровищ! 🗺️💎');
+            }, 500);
+        }
+
+        function checkAchievements() {
+            const achievements = [
+                { threshold: 10, text: 'Первые сокровища! 💎' },
+                { threshold: 25, text: 'Искатель приключений! ⚡' },
+                { threshold: 50, text: 'Мастер-кладоискатель! 🗺️' },
+                { threshold: 100, text: 'Хранитель сокровищ! 🏛️' },
+                { threshold: 200, text: 'Легендарный искатель! 👑' }
+            ];
+            
+            achievements.forEach(achievement => {
+                if (score === achievement.threshold) {
+                    showAchievement(achievement.text);
+                }
+            });
+        }
+
+        function showAchievement(text) {
+            const achievement = document.createElement('div');
+            achievement.className = 'achievement';
+            achievement.innerHTML = `<strong>🎊 Достижение!</strong><br>${text}`;
+            
+            achievementsEl.appendChild(achievement);
+            
+            setTimeout(() => {
+                achievement.style.opacity = '0';
+                setTimeout(() => {
+                    achievement.remove();
+                }, 500);
+            }, 3000);
+        }
+
+        // Инициализация
+        updateDisplay();
+        changeItem();
+
+        // Приветственное сообщение
+        setTimeout(() => {
+            showAchievement('Добро пожаловать, охотник! Ищите сокровища и находите промокоды! 🏴‍☠️💎');
+        }, 1000);
+    </script>
+</body>
+</html>
